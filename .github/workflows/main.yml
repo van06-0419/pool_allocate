@@ -1,0 +1,63 @@
+name: build
+on: [push, pull_request]
+
+jobs:
+  build-ubuntu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp $(find build -name 'allocator_lab' | head -n1) dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allocator_lab-ubuntu-latest-${{ github.sha }}
+          path: dist/
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp $(find build -name 'allocator_lab.exe' | head -n1) dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allocator_lab-windows-latest-${{ github.sha }}
+          path: dist/
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp $(find build -name 'allocator_lab' | head -n1) dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: allocator_lab-macos-latest-${{ github.sha }}
+          path: dist/
